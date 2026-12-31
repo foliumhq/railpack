@@ -285,11 +285,15 @@ func (p *NodeProvider) GetStartCommand(ctx *generate.GenerateContext) string {
 		return start
 	} else if start := p.getSvelteKitStartCommand(); start != "" {
 		return start
+	} else if start := p.getAstroStartCommand(ctx); start != "" {
+		return start
 	} else if pkg, _, ok := p.resolveNxDeployPackage(ctx); ok {
 		// Prefer next start from the app dir so prune does not require the nx CLI at runtime
 		if p.isNextAppPackage(pkg, ctx) {
 			return nxNextStartCommand(pkg)
 		}
+	} else if p.packageJson.BuildScriptContains("next build") {
+		return DefaultNextStartCommand
 	}
 
 	return ""
@@ -827,10 +831,6 @@ func (p *NodeProvider) getRuntime(ctx *generate.GenerateContext) string {
 
 func (p *NodeProvider) isNext() bool {
 	return p.hasDependency("next")
-}
-
-func (p *NodeProvider) isNuxt() bool {
-	return p.hasDependency("nuxt")
 }
 
 func (p *NodeProvider) isRemix() bool {

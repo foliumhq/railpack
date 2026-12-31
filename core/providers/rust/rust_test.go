@@ -18,7 +18,7 @@ func TestRust(t *testing.T) {
 			name:        "rust system deps",
 			path:        "../../../examples/rust-system-deps",
 			detected:    true,
-			rustVersion: "1.85.1",
+			rustVersion: DEFAULT_RUST_VERSION,
 		},
 		{
 			name:     "node",

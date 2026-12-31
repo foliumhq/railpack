@@ -319,28 +319,6 @@ func (p *RustProvider) InstallMisePackages(ctx *generate.GenerateContext, miseSt
 	rust := miseStep.Default("rust", DEFAULT_RUST_VERSION)
 
 	cargoToml, _ := parseCargoTOML(ctx)
-	if cargoToml != nil {
-		// Fall back to the edition
-		switch cargoToml.Package.Edition {
-		case "2015":
-			// https://doc.rust-lang.org/edition-guide/rust-2015/index.html
-			// >= 1.0.0
-			miseStep.Version(rust, "1.30.0", "Cargo.toml")
-		case "2018":
-			// https://doc.rust-lang.org/edition-guide/rust-2021/index.html
-			// >= 1.31.0
-			miseStep.Version(rust, "1.55.0", "Cargo.toml")
-		case "2021":
-			// https://doc.rust-lang.org/edition-guide/rust-2021/index.html
-			// >= 1.56.0
-			miseStep.Version(rust, "1.84.0", "Cargo.toml")
-		case "2024":
-			// https://doc.rust-lang.org/edition-guide/rust-2024/index.html
-			// >= 1.85.0
-			miseStep.Version(rust, "1.85.1", "Cargo.toml")
-		}
-	}
-
 	if envVersion, varName := ctx.Env.GetConfigVariable("RUST_VERSION"); envVersion != "" {
 		miseStep.Version(rust, envVersion, varName)
 	}

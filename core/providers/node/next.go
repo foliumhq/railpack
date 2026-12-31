@@ -2,7 +2,6 @@ package node
 
 import (
 	"regexp"
-	"strings"
 
 	"github.com/railwayapp/railpack/core/generate"
 )
@@ -18,15 +17,14 @@ var nextConfigFiles = []string{
 	"next.config.ts",
 }
 
+var nextExportRegex = regexp.MustCompile(`output\s*:\s*['"]export['"]`)
+
 func (p *NodeProvider) isNextSPA(ctx *generate.GenerateContext) bool {
 	if !p.isNext() {
 		return false
 	}
 
-	configFileContents := p.getNextConfigFileContents(ctx)
-	hasExportOutput := strings.Contains(configFileContents, "output: 'export'") || strings.Contains(configFileContents, "output: \"export\"")
-
-	return hasExportOutput
+	return nextExportRegex.MatchString(p.getNextConfigFileContents(ctx))
 }
 
 func (p *NodeProvider) getNextOutputDirectory(ctx *generate.GenerateContext) string {

@@ -2,7 +2,14 @@ package node
 
 import "github.com/railwayapp/railpack/core/generate"
 
-const DefaultSvelteKitStartCommand = "node build"
+const (
+	DefaultSvelteKitStartCommand    = "node build"
+	DefaultSvelteKitOutputDirectory = "build"
+)
+
+func (p *NodeProvider) isSvelteKitSPA() bool {
+	return p.isSvelteKit() && p.hasDependency("@sveltejs/adapter-static")
+}
 
 func (p *NodeProvider) configureSvelteKit(ctx *generate.GenerateContext, build *generate.CommandStepBuilder) {
 	if !p.isSvelteKit() || !p.usesSvelteKitAdapterAuto() {
@@ -16,7 +23,8 @@ func (p *NodeProvider) configureSvelteKit(ctx *generate.GenerateContext, build *
 }
 
 func (p *NodeProvider) getSvelteKitStartCommand() string {
-	if !p.isSvelteKit() || !p.usesSvelteKitAdapterAuto() {
+	buildsServer := p.usesSvelteKitAdapterAuto() || p.hasDependency("@sveltejs/adapter-node")
+	if !p.isSvelteKit() || !buildsServer {
 		return ""
 	}
 

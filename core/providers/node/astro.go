@@ -11,6 +11,14 @@ const (
 	DefaultAstroOutputDirectory = "dist"
 )
 
+func (p *NodeProvider) getAstroStartCommand(ctx *generate.GenerateContext) string {
+	if !p.isAstro(ctx) || !p.hasDependency("@astrojs/node") {
+		return ""
+	}
+
+	return "node " + p.getAstroOutputDirectory(ctx) + "/server/entry.mjs"
+}
+
 func (p *NodeProvider) isAstroPackage(pkg *WorkspacePackage, ctx *generate.GenerateContext) bool {
 	astroConfigMjs := "astro.config.mjs"
 	astroConfigTs := "astro.config.ts"

@@ -44,8 +44,10 @@ func (p *NodeProvider) isSPA(ctx *generate.GenerateContext) bool {
 	isCRA := p.isCRA(ctx)
 	isAngular := p.isAngular(ctx)
 	isExpoSPA := p.isExpoSPA(ctx)
+	isSvelteKit := p.isSvelteKitSPA()
+	isNuxt := p.isNuxtSPA()
 
-	return (isVite || isAstro || isNext || isCRA || isAngular || isExpoSPA) && p.getOutputDirectory(ctx) != ""
+	return (isSvelteKit || isNuxt || isVite || isAstro || isNext || isCRA || isAngular || isExpoSPA) && p.getOutputDirectory(ctx) != ""
 }
 
 // returns the canonical lowercase SPA framework name, or "" when none is detected.
@@ -55,6 +57,12 @@ func (p *NodeProvider) getSPAName(ctx *generate.GenerateContext) string {
 			return "react-router"
 		}
 		return ""
+	}
+	if p.isSvelteKitSPA() {
+		return "sveltekit"
+	}
+	if p.isNuxtSPA() {
+		return "nuxt"
 	}
 	if p.isVite(ctx) {
 		return "vite"
@@ -153,6 +161,10 @@ func spaAssetsDir(framework string) string {
 	switch framework {
 	case "vite", "react-router":
 		return "assets"
+	case "sveltekit":
+		return "_app/immutable"
+	case "nuxt":
+		return "_nuxt"
 	case "astro":
 		return "_astro"
 	case "next":
@@ -174,6 +186,10 @@ func (p *NodeProvider) getOutputDirectory(ctx *generate.GenerateContext) string 
 		if p.isReactRouterSPA(ctx) {
 			outputDir = p.getReactRouterOutputDirectory(ctx)
 		}
+	} else if p.isSvelteKitSPA() {
+		outputDir = DefaultSvelteKitOutputDirectory
+	} else if p.isNuxtSPA() {
+		outputDir = DefaultNuxtStaticOutputDirectory
 	} else if p.isVite(ctx) {
 		outputDir = p.getViteOutputDirectory(ctx)
 	} else if p.isAstroSPA(ctx) {
