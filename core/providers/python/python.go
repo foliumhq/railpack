@@ -173,6 +173,10 @@ func (p *PythonProvider) GetStartCommand(ctx *generate.GenerateContext) string {
 		startCommand = fmt.Sprintf("gunicorn --bind 0.0.0.0:${PORT:-8000} %s:app", mainModule)
 	}
 
+	if streamlitFile := p.getStreamlitFile(ctx); startCommand == "" && streamlitFile != "" {
+		startCommand = fmt.Sprintf("streamlit run %s --server.address 0.0.0.0 --server.port ${PORT:-8000} --server.headless true", streamlitFile)
+	}
+
 	if startCommand == "" && hasMainPythonFile {
 		startCommand = fmt.Sprintf("python %s", mainPythonFile)
 	}
@@ -189,6 +193,30 @@ func (p *PythonProvider) getMainPythonFile(ctx *generate.GenerateContext) string
 	return ""
 }
 
+var streamlitImportRegex = regexp.MustCompile(`(?m)^\s*(import|from)\s+streamlit\b`)
+
+// The file has to import Streamlit, because other apps list it as a dependency too
+func (p *PythonProvider) getStreamlitFile(ctx *generate.GenerateContext) string {
+	if !p.usesDep(ctx, "streamlit") {
+		return ""
+	}
+
+	files := []string{"streamlit_app.py", p.getMainPythonFile(ctx)}
+	if nested, err := ctx.App.FindFiles("*/streamlit_app.py"); err == nil && len(nested) == 1 {
+		files = append(files, nested[0])
+	}
+
+	for _, file := range files {
+		if file == "" || !ctx.App.HasFile(file) {
+			continue
+		}
+		if contents, err := ctx.App.ReadFile(file); err == nil && streamlitImportRegex.MatchString(contents) {
+			return file
+		}
+	}
+	return ""
+}
+
 func (p *PythonProvider) CleansePlan(buildPlan *plan.BuildPlan) {}
 
 func (p *PythonProvider) StartCommandHelp() string {
@@ -196,7 +224,8 @@ func (p *PythonProvider) StartCommandHelp() string {
 		"1. Start FastHTML projects with uvicorn\n" +
 		"2. Start FastAPI projects with uvicorn\n" +
 		"3. Start Flask projects with gunicorn\n" +
-		"4. Start Django projects with the gunicorn production server\n\n" +
+		"4. Start Django projects with the gunicorn production server\n" +
+		"5. Start Streamlit projects with streamlit run\n\n" +
 		"Otherwise, it will run the main.py or app.py file in your project root"
 }
 
@@ -645,6 +674,8 @@ func (p *PythonProvider) getRuntime(ctx *generate.GenerateContext) string {
 		return "fastapi"
 	} else if p.isFasthtml(ctx) {
 		return "fasthtml"
+	} else if p.getStreamlitFile(ctx) != "" {
+		return "streamlit"
 	}
 
 	return "python"

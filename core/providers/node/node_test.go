@@ -415,7 +415,7 @@ func TestCorepackSelectionUsesResolvedNodeVersion(t *testing.T) {
 	}{
 		{
 			name:        "node 18 range pins corepack 0.33",
-			nodeEngines: ">=18",
+			nodeEngines: "^18",
 			wantPkg:     "corepack@0.33",
 		},
 		{

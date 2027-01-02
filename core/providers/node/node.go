@@ -463,13 +463,25 @@ func corepackPackage(nodeVersion string) string {
 	return "corepack@latest"
 }
 
+func isMinimumMetBy(nodeRange, nodeVersion string) bool {
+	constraint, err := semver.NewConstraint(nodeRange)
+	if err != nil || !strings.Contains(nodeRange, ">=") {
+		return false
+	}
+	version, err := semver.NewVersion(nodeVersion)
+	return err == nil && constraint.Check(version)
+}
+
 // resolve node version from package.json or ENV (takes precedence over mise or railpack defaults)
 func (p *NodeProvider) applyNodeVersionResolution(ctx *generate.GenerateContext, miseStep *generate.MiseStepBuilder, nodeToolRef resolver.PackageRef) {
 	// the order here is very important: we want to the package.json-defined node version to win out in most cases
 	// however, ENV-level config should always win which is why we check that ENV right after this block
 
 	if p.packageJson != nil && p.packageJson.Engines != nil && p.packageJson.Engines["node"] != "" {
-		miseStep.Version(nodeToolRef, p.packageJson.Engines["node"], "package.json > engines > node")
+		// a range like >=18 is a minimum, and the newest 18 is often too old for the app's own dependencies
+		if nodeRange := p.packageJson.Engines["node"]; !isMinimumMetBy(nodeRange, ctx.Resolver.ResolveVersion(nodeToolRef.Name)) {
+			miseStep.Version(nodeToolRef, nodeRange, "package.json > engines > node")
+		}
 	}
 
 	if envVersion, varName := ctx.Env.GetConfigVariable("NODE_VERSION"); envVersion != "" {
