@@ -12,7 +12,7 @@ import (
 func TestStreamlitStartCommand(t *testing.T) {
 	const streamlit = "import streamlit as st\n"
 	run := func(file string) string {
-		return "streamlit run " + file + " --server.address 0.0.0.0 --server.port ${PORT:-8000} --server.headless true"
+		return "streamlit run \"" + file + "\" --server.address 0.0.0.0 --server.port ${PORT:-8000} --server.headless true"
 	}
 
 	tests := []struct {
@@ -22,7 +22,7 @@ func TestStreamlitStartCommand(t *testing.T) {
 		want         string
 	}{
 		{"main file", "streamlit>=1.50", map[string]string{"main.py": streamlit}, run("main.py")},
-		{"one folder deep", "streamlit", map[string]string{"app/streamlit_app.py": streamlit}, run("app/streamlit_app.py")},
+		{"one folder deep", "streamlit", map[string]string{"My App/streamlit_app.py": streamlit}, run("My App/streamlit_app.py")},
 		{"two apps", "streamlit", map[string]string{"a/streamlit_app.py": streamlit, "b/streamlit_app.py": streamlit}, ""},
 		{"a main file that is something else", "streamlit", map[string]string{"main.py": "print(1)\n"}, "python main.py"},
 		{"fastapi next to streamlit", "fastapi\nuvicorn\nstreamlit", map[string]string{"main.py": "import fastapi\n", "streamlit_app.py": streamlit}, "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}"},

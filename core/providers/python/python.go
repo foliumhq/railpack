@@ -174,7 +174,7 @@ func (p *PythonProvider) GetStartCommand(ctx *generate.GenerateContext) string {
 	}
 
 	if streamlitFile := p.getStreamlitFile(ctx); startCommand == "" && streamlitFile != "" {
-		startCommand = fmt.Sprintf("streamlit run %s --server.address 0.0.0.0 --server.port ${PORT:-8000} --server.headless true", streamlitFile)
+		startCommand = fmt.Sprintf("streamlit run \"%s\" --server.address 0.0.0.0 --server.port ${PORT:-8000} --server.headless true", streamlitFile)
 	}
 
 	if startCommand == "" && hasMainPythonFile {

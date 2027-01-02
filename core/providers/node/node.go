@@ -479,6 +479,7 @@ func (p *NodeProvider) applyNodeVersionResolution(ctx *generate.GenerateContext,
 
 	if p.packageJson != nil && p.packageJson.Engines != nil && p.packageJson.Engines["node"] != "" {
 		// a range like >=18 is a minimum, and the newest 18 is often too old for the app's own dependencies
+		miseStep.Version(nodeToolRef, DEFAULT_NODE_VERSION, "package.json > engines > node")
 		if nodeRange := p.packageJson.Engines["node"]; !isMinimumMetBy(nodeRange, ctx.Resolver.ResolveVersion(nodeToolRef.Name)) {
 			miseStep.Version(nodeToolRef, nodeRange, "package.json > engines > node")
 		}

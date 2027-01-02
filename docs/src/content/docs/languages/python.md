@@ -182,7 +182,7 @@ Railpack detects Streamlit projects when `streamlit` is listed as a dependency
 and the entry file imports it. The entry file is `streamlit_app.py`, the main
 Python file, or a single `streamlit_app.py` one folder deep. When detected:
 
-- Starts with `streamlit run main.py --server.address 0.0.0.0 --server.port ${PORT:-8000} --server.headless true`
+- Starts with `streamlit run "main.py" --server.address 0.0.0.0 --server.port ${PORT:-8000} --server.headless true`
 
 ### Databases
 

@@ -21,7 +21,7 @@ The Node.js version is determined in the following order of priority:
 2. Read from `devEngines.runtime` in `package.json` through
    [Mise's idiomatic file parsing](#mise-idiomatic-file-parsing)
 3. Read from the `engines.node` field in `package.json`. A minimum such as
-   `>=18` is skipped when the default version already meets it
+   `>=18` means `lts` when that meets it
 4. Read from the `.nvmrc` file
 5. Read from the `.node-version` file
 6. Read from `mise.toml` or `.tool-versions` files
